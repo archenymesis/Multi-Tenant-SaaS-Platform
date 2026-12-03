@@ -1,4 +1,4 @@
-import { analyzeWithGemini } from "@/lib/gemini";
+import { analyzeWithGenAI } from "@/lib/genai";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
             )
         }
 
-        const summary = await analyzeWithGemini(content, analysisType)
+        const summary = await analyzeWithGenAI(content, analysisType)
 
         const updatedDocument = await prisma.document.update({
             where: { id: documentId },

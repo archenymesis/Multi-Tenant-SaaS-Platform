@@ -1,12 +1,19 @@
-import { GoogleGenAI } from "@google/genai"
+import { OpenRouter } from '@openrouter/sdk'
 
-const apiKey = process.env.GEMINI_API_KEY
-if (!apiKey) {
-    throw new Error("GEMINI API KEY is not set environment variables")
+const oprKey = process.env.OPR
+const modelFallbacks = process.env.FALLBACKS 
+    ? JSON.parse(process.env.FALLBACKS)
+    : ['scaledown/toolcall:free']
+
+if (!oprKey) {
+    throw new Error("OPENROUTER KEY is not set environment variables")
 }
-const ai = new GoogleGenAI({ apiKey })
 
-export async function analyzeWithGemini(
+const ai = new OpenRouter({
+    apiKey: oprKey,
+})
+
+export async function analyzeWithGenAI(
     text: string,
     analysisType: "summary" | "qna" | "sentiment" | "entities" | "extract",
 ) {
@@ -20,14 +27,18 @@ export async function analyzeWithGemini(
         }
 
         const prompt = prompts[analysisType]
-        const response = await ai.models.generateContent({
-            model: "gemini-3.8-flash",
-            contents: prompt
+        const response = await ai.responses.send({
+            responsesRequest: {
+                models: modelFallbacks,
+                input: prompt
+            }
         })
 
-        return response.text
+        const message = response.output.find((item) => item.type === 'message')
+        const output = message?.content.find((part) => part.type === 'output_text')?.text
+        return output
     } catch (error) {
-        console.error("Gemini error:", error)
+        console.error("GenAI error:", error)
         return `Could not analyze for ${analysisType}`
     }
 }
