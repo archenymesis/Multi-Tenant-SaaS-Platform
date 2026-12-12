@@ -10,8 +10,8 @@ export function OrganizationCards({ userMemberships, onSelectOrg }: { userMember
                     <Card className="mt-6 p-6">
                         <div className="flex justify-between items-center">
                             <div className="flex">
-                                <div className="bg-emerald-100 rounded p-3">
-                                    <Building size={35} color="#00ff40" />
+                                <div className="bg-[#d5ffff] rounded p-3">
+                                    <Building size={35} color="#00ffff" />
                                 </div>
                                 <div className="flex flex-col justify-between  ml-4">
                                     <CardTitle className="font-extrabold text-xl">{membership.organization.name}</CardTitle>

@@ -359,7 +359,7 @@ export default function Documents(
                                                             </button>
                                                         </div>
                                                     </div>
-                                                    <div className={expanded ? "whitespace-break-spaces" : "whitespace-break-spaces line-clamp-2"}>
+                                                    <div className={expanded ? "w-[869.883px] overflow-x-scroll whitespace-break-spaces" : "w-[869.883px] overflow-x-scroll whitespace-break-spaces line-clamp-2"}>
                                                         <ReactMarkdown>{doc.aiSummary}</ReactMarkdown>
                                                         
                                                     </div>
@@ -408,7 +408,23 @@ export default function Documents(
                                                     </DropdownMenuRadioGroup>
                                                 </DropdownMenuContent>
                                             </DropdownMenu>
-                                            {doc.aiSummary ? 
+                                            {isAnalyzing ? 
+                                            (
+                                                <>
+                                                {doc.aiSummary ? 
+                                            <Button onClick={() => handleAnalyze(doc.id)} className="text-sm px-4 py-2 mt-2 rounded-md cursor-pointer bg-accent text-accent-foreground hover:bg-accent/80 font-medium flex flex-row items-center">
+                                                <Brain size={18} />
+                                                <p className="ml-1.5">Re-analyzing..</p>
+                                            </Button> :
+                                            <Button onClick={() => handleAnalyze(doc.id)} className="text-sm px-4 py-2 mt-2 rounded-md cursor-pointer bg-accent-foreground text-accent hover:bg-accent-foreground/80 font-medium flex flex-row items-center">
+                                                <Brain size={18} />
+                                                <p className="ml-1.5">Analyzing...</p>
+                                            </Button>}
+                                                </>
+                                            ) : 
+                                            (
+                                                <>
+                                                {doc.aiSummary ? 
                                             <Button onClick={() => handleAnalyze(doc.id)} className="text-sm px-4 py-2 mt-2 rounded-md cursor-pointer bg-accent text-accent-foreground hover:bg-accent/80 font-medium flex flex-row items-center">
                                                 <Brain size={18} />
                                                 <p className="ml-1.5">Re-analyze</p>
@@ -417,6 +433,17 @@ export default function Documents(
                                                 <Brain size={18} />
                                                 <p className="ml-1.5">Analyze</p>
                                             </Button>}
+                                                </>
+                                            )}
+                                            {/* {doc.aiSummary ? 
+                                            <Button onClick={() => handleAnalyze(doc.id)} className="text-sm px-4 py-2 mt-2 rounded-md cursor-pointer bg-accent text-accent-foreground hover:bg-accent/80 font-medium flex flex-row items-center">
+                                                <Brain size={18} />
+                                                <p className="ml-1.5">Re-analyze</p>
+                                            </Button> :
+                                            <Button onClick={() => handleAnalyze(doc.id)} className="text-sm px-4 py-2 mt-2 rounded-md cursor-pointer bg-accent-foreground text-accent hover:bg-accent-foreground/80 font-medium flex flex-row items-center">
+                                                <Brain size={18} />
+                                                <p className="ml-1.5">Analyze</p>
+                                            </Button>} */}
 
                                             <Button className="text-sm px-4 py-2 mt-2 rounded-md cursor-pointer text-[#ff0000] bg-transparent hover:bg-red-500/20 font-medium flex flex-row items-center">
                                                 <Trash size={18} />
