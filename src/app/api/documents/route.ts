@@ -1,3 +1,4 @@
+import { metadata } from "@/app/layout";
 import { uploadToBlob } from "@/lib/blob";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
@@ -94,7 +95,7 @@ export async function POST(request: Request) {
                     extractedContent = await file.text()
                 }
 
-                console.log("File uploaded:", { fileUrl, fileSize, fileType })
+                console.log("File uploaded:", { fileUrl, fileSize, fileType, extractedContent })
             }
 
             console.log("Creating document with:", {
@@ -151,6 +152,92 @@ export async function POST(request: Request) {
                 error: error.message || "Failed to upload document",
                 details: process.env.NODE_ENV === "development" ? error.stack : undefined,
             },
+            { status: 500 }
+        )
+    }
+}
+
+export async function GET(request: Request) {
+    try {
+        const { userId } = await auth()
+
+        if (!userId) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+        }
+
+        const { searchParams } = new URL(request.url)
+        const clerkOrgId = searchParams.get("organizationId")
+
+        if (!clerkOrgId) {
+            return NextResponse.json(
+                { error: "Organization ID is required" },
+                { status: 400 }
+            )
+        }
+
+        const organization = await prisma.organization.findUnique({
+            where: { clerkOrgId: clerkOrgId }
+        })
+
+        if (!organization) {
+            return NextResponse.json(
+                { error: "Organization not found" },
+                { status: 404 }
+            )
+        }
+
+        const user = await prisma.user.findUnique({
+            where: { clerkId: userId },
+            include: {
+                memberships: {
+                    where: { organizationId: organization.id },
+                    include: {
+                        organization: true
+                    }
+                }
+            }
+        })
+
+        console.log("User", user)
+
+        if (!user || user.memberships.length == 0) {
+            return NextResponse.json(
+                { error: "You do not have access to this organization" },
+                { status: 403 }
+            )
+        }
+
+        const documents = await prisma.document.findMany({
+            where: { organizationId: organization.id },
+            include: {
+                user: {
+                    select: {
+                        firstName: true,
+                        email: true
+                    },
+                },
+                organization: {
+                    select: {
+                        organizationName: true,
+                        clerkOrgId: true
+                    },
+                },
+            },
+            orderBy: { createdAt: "desc" }
+        })
+
+        return NextResponse.json({
+            documents,
+            metadata: {
+                organization: organization.organizationName,
+                clerkOrgId: organization.clerkOrgId,
+                documentCount: documents.length
+            },
+        })
+    } catch (error: any) {
+        console.error("Get documents error:", error)
+        return NextResponse.json(
+            { error: error.message || "Failed to get documents" },
             { status: 500 }
         )
     }
